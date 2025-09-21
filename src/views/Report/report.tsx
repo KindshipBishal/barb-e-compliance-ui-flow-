@@ -152,7 +152,7 @@ const Report = () => {
   const [error, setError] = useState<string>("")
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [errorCount, setErrorCount] = useState<boolean>(false);
+  const [errorCount, setErrorCount] = useState<boolean>(true);
   console.log(error)
 
   const setSampleJsonData = () => {

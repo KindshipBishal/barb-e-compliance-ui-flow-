@@ -3,7 +3,7 @@ export const complianceSections = [
         title: "A. Support Item Mapping Rules",
         subtitle: "Therapy - Speech Pathology",
         badgeText: "3 Rules Passed",
-        failedBadgeText: "2 Rules Failed",
+        failedBadgeText: "2 Rules Passed",
         rules: [
             {
                 id: "A1",
@@ -32,7 +32,7 @@ export const complianceSections = [
         title: "B. Provider Eligibility Rules",
         subtitle: "Professional qualification and supervision requirements",
         badgeText: "2 Rules Passed",
-        failedBadgeText: "1 Rule Failed",
+        failedBadgeText: "1 Rule Passed",
         rules: [
             {
                 id: "B1",
