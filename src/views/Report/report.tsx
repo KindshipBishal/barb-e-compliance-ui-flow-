@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  AlertCircle,
   CheckCheck,
   CircleCheck,
   CircleCheckBig,
@@ -34,13 +35,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { complianceSections } from "@/constants/report";
+import { compliaceDetails, complianceSections } from "@/constants/report";
 import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState } from "react";
 import Processing from "../Home/components/processing";
+import { cn } from "@/lib/utils";
 
-const ComplianceRuleCard = ({ id, title, description, reasoning }: { id: string, title: string, description: string, reasoning: string }) => (
-  <Card className="bg-transparent">
+const ComplianceRuleCard = ({ id, title, description, reasoning, showError, errorCount }: { id: string, title: string, description: string, reasoning: string, showError: boolean, errorCount: boolean }) => (
+  <Card className={cn("bg-transparent",
+    errorCount && showError && "border-red-500")}>
     <CardContent >
       <div className="flex flex-col gap-4 ">
         <div className="flex flex-col gap-1">
@@ -49,7 +52,10 @@ const ComplianceRuleCard = ({ id, title, description, reasoning }: { id: string,
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Badge variant="outline">{id}</Badge>
-                <Badge className="bg-green-600 text-primary-foreground hover:bg-green-700 whitespace-nowrap">PASSED</Badge>
+                <Badge className={cn("bg-green-600 text-primary-foreground hover:bg-green-700 whitespace-nowrap",
+                  errorCount && showError && "bg-red-600 text-primary-foreground hover:bg-red-000")}>
+                  {(errorCount && showError) ? "FAILED" : "PASSED"}
+                </Badge>
               </div>
               <TooltipProvider>
                 <Tooltip>
@@ -85,7 +91,10 @@ const ComplianceRuleCard = ({ id, title, description, reasoning }: { id: string,
                 </Tooltip>
               </TooltipProvider>
             </div>
-            <Badge className="bg-green-600 text-primary-foreground hover:bg-green-700 whitespace-nowrap">PASSED</Badge>
+            <Badge className={cn("bg-green-600 text-primary-foreground hover:bg-green-700 whitespace-nowrap",
+              errorCount && showError && "bg-red-600 text-primary-foreground hover:bg-red-000")}>
+              {(errorCount && showError) ? "FAILED" : "PASSED"}
+            </Badge>
           </div>
 
           <p className="text-sm text-muted-foreground">{description}</p>
@@ -99,18 +108,19 @@ const ComplianceRuleCard = ({ id, title, description, reasoning }: { id: string,
   </Card>
 );
 
-const RuleSection = ({ title, subtitle, badgeText, rules }: { title: string, subtitle: string, badgeText: string, rules: any[] }) => (
+const RuleSection = (
+  { title, subtitle, badgeText, failedBadgeText, rules, errorCount }: { title: string, subtitle: string, badgeText: string, failedBadgeText?: string, rules: any[], errorCount: boolean }) => (
   <div className="flex flex-col gap-4">
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-0 lg:px-1">
       <div className="space-y-0 lg:space-y-2">
         <h3 className="text-xl font-semibold text-card-foreground">{title}</h3>
         <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
-      <Badge variant="secondary" className="whitespace-nowrap">{badgeText}</Badge>
+      <Badge variant="secondary" className="whitespace-nowrap">{errorCount ? failedBadgeText : badgeText}</Badge>
     </div>
     <div className="px-0 lg:px-1 flex flex-col gap-4 py-0">
       {rules.map((rule) => (
-        <ComplianceRuleCard key={rule.id} {...rule} />
+        <ComplianceRuleCard key={rule.id} {...rule} errorCount={errorCount} />
       ))}
     </div>
   </div>
@@ -142,6 +152,7 @@ const Report = () => {
   const [error, setError] = useState<string>("")
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [errorCount, setErrorCount] = useState<boolean>(false);
   console.log(error)
 
   const setSampleJsonData = () => {
@@ -169,8 +180,9 @@ const Report = () => {
   }
   const triggerProcess = () => {
     setIsProcessing(true);
-    setInterval(() => {
+    setTimeout(() => {
       setIsProcessing(false);
+      setErrorCount(!errorCount);
     }, 5000);
   }
 
@@ -216,11 +228,11 @@ const Report = () => {
                 {isProcessing ? (
                   <>
                     <div className="w-full pb-5">
-                    <Separator />
-                    <div className="pt-5">
-                      <Processing />
+                      <Separator />
+                      <div className="pt-5">
+                        <Processing />
+                      </div>
                     </div>
-                  </div>
                   </>
                 ) : (
                   <>
@@ -294,7 +306,9 @@ const Report = () => {
                         <p className="text-sm text-muted-foreground">Status</p>
                         <CheckCheck className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <p className="text-xl font-semibold text-card-foreground">COMPLIANT</p>
+                      <p className="text-xl font-semibold text-card-foreground">
+                        {errorCount ? compliaceDetails.nonCompliant.status : compliaceDetails.compliant.status}
+                      </p>
                     </CardContent>
                   </Card>
                   <Card className="bg-gray-100">
@@ -303,7 +317,7 @@ const Report = () => {
                         <p className="text-sm text-muted-foreground">Rules Checked</p>
                         <FileCheck className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <p className="text-xl font-semibold text-card-foreground">13</p>
+                      <p className="text-xl font-semibold text-card-foreground">{errorCount ? compliaceDetails.nonCompliant.rulesChecked : compliaceDetails.compliant.rulesChecked}</p>
                     </CardContent>
                   </Card>
                   <Card className="bg-gray-100">
@@ -312,15 +326,23 @@ const Report = () => {
                         <p className="text-sm text-muted-foreground">Passed</p>
                         <CircleCheckBig className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <p className="text-xl font-semibold text-card-foreground">13</p>
+                      <p className="text-xl font-semibold text-card-foreground"> {errorCount ? compliaceDetails.nonCompliant.passed : compliaceDetails.compliant.passed}</p>
                     </CardContent>
                   </Card>
                 </div>
-                <Alert>
-                  <CircleCheck className="h-4 w-4" />
-                  <AlertTitle className="text-foreground">All Compliance Checks Passed</AlertTitle>
-                  <AlertDescription className="text-muted-foreground">
-                    This transaction meets all NDIS regulatory requirements with transparent verification.
+                <Alert className={`${errorCount && "border-red-500"}`}>
+                  {
+                    errorCount ? (
+                      <AlertCircle className="h-4 w-4" color="red" />
+                    ) : (
+                      <>
+                        <CircleCheck className="h-4 w-4" />
+                      </>
+                    )
+                  }
+                  <AlertTitle className={`${errorCount ? "text-red-500" : "text-muted-foreground"}`}>All Compliance Checks {errorCount ? "Did Not Passed" : "Passed"}</AlertTitle>
+                  <AlertDescription className={`${errorCount ? "text-red-500" : "text-muted-foreground"}`}>
+                    This transaction {errorCount && "doesn't"} meets all NDIS regulatory requirements with transparent verification.
                   </AlertDescription>
                 </Alert>
               </div>
@@ -330,7 +352,7 @@ const Report = () => {
               <div className="w-full px-0 lg:px-1 space-y-6 py-0">
                 {complianceSections.map((section: any, index: number) => (
                   <>
-                    <RuleSection key={section.title} {...section} />
+                    <RuleSection key={section.title} {...section} errorCount={errorCount} />
                     {index < complianceSections.length - 1 && <Separator />}
                   </>
                 ))}
@@ -355,6 +377,13 @@ const Report = () => {
                 </div>
                 <div className="w-full aspect-[16/10] lg:aspect-[1224/665] relative bg-muted rounded-lg flex items-center justify-center overflow-hidden">
                   <img src="/graph.png" alt="Knowledge Graph Placeholder" className="object-cover" />
+                  {/* <div className="answers-outer-container">
+                    <div className="answers-container answers-structure-container">
+                      <div id="structureView"
+                      //  ref={graphViewRef}
+                      ></div>
+                    </div>
+                  </div> */}
                 </div>
               </div>
 
