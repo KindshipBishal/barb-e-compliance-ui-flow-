@@ -44,9 +44,10 @@ export default function Home() {
 
     const triggerProcess = () => {
         setIsProcessing(true);
-        setInterval(() => {
-            setIsProcessing(false);
-            navigate(path.REPORT);
+        setTimeout(() => {
+            navigate(path.REPORT, {
+                replace: true
+            });
         }, 5000);
     }
     return (
