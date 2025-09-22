@@ -40,6 +40,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useRef, useState } from "react";
 import Processing from "../Home/components/processing";
 import { cn } from "@/lib/utils";
+import ConfirmationCard from "./components/success";
 
 const ComplianceRuleCard = ({ id, title, description, reasoning, showError, errorCount }: { id: string, title: string, description: string, reasoning: string, showError: boolean, errorCount: boolean }) => (
   <Card className={cn("bg-transparent",
@@ -208,76 +209,87 @@ const Report = () => {
           </div>
         </header>
         <main className="container mx-auto py-8 px-6 lg:px-20 space-y-5">
-          <Accordion type="single" collapsible className="w-full bg-card rounded-xl border shadow-sm">
-            <AccordionItem value="item-1" className="border-none">
-              <div className="px-5 lg:px-7 py-3">
-                <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
-                  <div className="flex flex-1 flex-col  text-left gap-2 cursor-pointer ">
-                    <div className="flex items-center gap-2">
-                      <NotepadText className="h-5 w-5 text-card-foreground" />
-                      <h2 className="text-xl font-semibold text-card-foreground">NDIS Claim Data Input</h2>
+          {
+            errorCount ? (
+              <>
+                <Accordion type="single" collapsible className="w-full bg-card rounded-xl border shadow-sm">
+                  <AccordionItem value="item-1" className="border-none">
+                    <div className="px-5 lg:px-7 py-3">
+                      <AccordionTrigger className="no-underline hover:no-underline focus:no-underline">
+                        <div className="flex flex-1 flex-col  text-left gap-2 cursor-pointer ">
+                          <div className="flex items-center gap-2">
+                            <NotepadText className="h-5 w-5 text-card-foreground" />
+                            <h2 className="text-xl font-semibold text-card-foreground">NDIS Claim Data Input</h2>
+                          </div>
+                          <p className="text-sm text-muted-foreground lg:pl-0">
+                            Paste your extracted PDF invoice data in JSON format for compliance verification
+                          </p>
+                        </div>
+                      </AccordionTrigger>
                     </div>
-                    <p className="text-sm text-muted-foreground lg:pl-0">
-                      Paste your extracted PDF invoice data in JSON format for compliance verification
-                    </p>
-                  </div>
-                </AccordionTrigger>
-              </div>
-              <AccordionContent>
+                    <AccordionContent>
 
-                {isProcessing ? (
-                  <>
-                    <div className="w-full pb-5">
-                      <Separator />
-                      <div className="pt-5">
-                        <Processing />
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="px-5 lg:px-7 pb-5">
-                      <div className="flex w-full flex-col gap-4 px-0 pb-6">
-                        <Textarea
-                          placeholder="Paste your NDIS claim JSON data here..."
-                          className="h-56 font-mono"
-                          value={jsonData}
-                          onChange={(e) => setJsonData(e.target.value)}
-                        />
-                      </div>
+                      {isProcessing ? (
+                        <>
+                          <div className="w-full pb-5">
+                            <Separator />
+                            <div className="pt-5">
+                              <Processing />
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="px-5 lg:px-7 pb-5">
+                            <div className="flex w-full flex-col gap-4 px-0 pb-6">
+                              <Textarea
+                                placeholder="Paste your NDIS claim JSON data here..."
+                                className="h-56 font-mono"
+                                value={jsonData}
+                                onChange={(e) => setJsonData(e.target.value)}
+                              />
+                            </div>
 
-                      <Separator />
-                      <div className="mt-2 flex w-full flex-col-reverse items-start gap-2.5 px-0 pt-4 lg:flex-row lg:gap-4 ">
-                        <input
-                          type="file"
-                          accept=".json"
-                          ref={fileInputRef}
-                          className="hidden"
-                          onChange={handleFileSelect}
-                        />
-                        <Button
-                          variant="outline"
-                          onClick={setSampleJsonData}
-                          className="w-full lg:w-auto cursor-pointer"
-                        >
-                          <Upload className="mr-2 h-4 w-4" />
-                          Load Sample Data
-                        </Button>
-                        <Button
-                          disabled={!jsonData}
-                          onClick={triggerProcess}
-                          className="w-full bg-sky-600 hover:bg-sky-600 lg:w-auto cursor-pointer"
-                        >
-                          <CircleCheck className="mr-2 h-4 w-4" />
-                          Analyze with TypeDB
-                        </Button>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+                            <Separator />
+                            <div className="mt-2 flex w-full flex-col-reverse items-start gap-2.5 px-0 pt-4 lg:flex-row lg:gap-4 ">
+                              <input
+                                type="file"
+                                accept=".json"
+                                ref={fileInputRef}
+                                className="hidden"
+                                onChange={handleFileSelect}
+                              />
+                              <Button
+                                variant="outline"
+                                onClick={setSampleJsonData}
+                                className="w-full lg:w-auto cursor-pointer"
+                              >
+                                <Upload className="mr-2 h-4 w-4" />
+                                Load Sample Data
+                              </Button>
+                              <Button
+                                disabled={!jsonData}
+                                onClick={triggerProcess}
+                                className="w-full bg-sky-600 hover:bg-sky-600 lg:w-auto cursor-pointer"
+                              >
+                                <CircleCheck className="mr-2 h-4 w-4" />
+                                Analyze with TypeDB
+                              </Button>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </>
+            ) : (
+              <>
+                <ConfirmationCard />
+              </>
+            )
+          }
+
 
           <Card className="w-full overflow-hidden">
             <CardContent className="pt-7 flex flex-col items-center gap-6">
@@ -360,42 +372,47 @@ const Report = () => {
 
               <Separator />
 
-              <div className="w-full px-0 lg:px-1 flex flex-col gap-4">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <NotepadText className="h-5 w-5 text-card-foreground" />
-                    <h3 className="text-xl font-semibold text-card-foreground">TypeDB Knowledge Graph Analysis</h3>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <Button variant="outline" size="icon" aria-label="Share Graph">
-                      <Share2 className="h-4 w-4" />
-                    </Button>
-                    <Button variant="outline" size="icon" aria-label="Download Graph">
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="w-full aspect-[16/10] lg:aspect-[1224/665] relative bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-                  <img src="/graph.png" alt="Knowledge Graph Placeholder" className="object-cover" />
-                  {/* <div className="answers-outer-container">
+              {errorCount && (
+                <>
+
+                  <div className="w-full px-0 lg:px-1 flex flex-col gap-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                      <div className="flex items-center gap-2">
+                        <NotepadText className="h-5 w-5 text-card-foreground" />
+                        <h3 className="text-xl font-semibold text-card-foreground">Barb e-navigator Knowledge Graph Analysis</h3>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Button variant="outline" size="icon" aria-label="Share Graph">
+                          <Share2 className="h-4 w-4" />
+                        </Button>
+                        <Button variant="outline" size="icon" aria-label="Download Graph">
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="w-full aspect-[16/10] lg:aspect-[1224/665] relative bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+                      <img src="/graph.png" alt="Knowledge Graph Placeholder" className="object-cover" />
+                      {/* <div className="answers-outer-container">
                     <div className="answers-container answers-structure-container">
                       <div id="structureView"
                       //  ref={graphViewRef}
                       ></div>
                     </div>
                   </div> */}
-                </div>
-              </div>
+                    </div>
+                  </div>
 
-              <div className="w-full px-0 lg:px-1">
-                <Card className="bg-transparent py-0 ">
-                  <CardContent className="p-5">
-                    <p className="text-sm text-muted-foreground">
-                      Interactive visualization showing the relationships between participant data, service providers, compliance rules, and regulatory requirements analyzed through TypeDB&apos;s knowledge graph engine.
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
+                  <div className="w-full px-0 lg:px-1">
+                    <Card className="bg-transparent py-0 ">
+                      <CardContent className="p-5">
+                        <p className="text-sm text-muted-foreground">
+                          Interactive visualization showing the relationships between participant data, service providers, compliance rules, and regulatory requirements analyzed through Barb e-navigator&apos;s knowledge graph engine.
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </main>

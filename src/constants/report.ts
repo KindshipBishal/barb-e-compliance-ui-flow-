@@ -11,7 +11,7 @@ export const complianceSections = [
                 description: "Map to Therapeutic Supports item 15_622_0128_1_3 if description aligns with Speech Pathologist therapy work",
                 reasoning: "Service description correctly mapped to Speech Pathology therapeutic supports with verified therapy scope alignment",
                 showError: true,
-                },
+            },
             {
                 id: "A2",
                 title: "Early Childhood redirection",
