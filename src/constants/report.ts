@@ -2,8 +2,8 @@ export const complianceSections = [
     {
         title: "A. Support Item Mapping Rules",
         subtitle: "Therapy - Speech Pathology",
-        badgeText: "3 Rules Passed",
-        failedBadgeText: "2 Rules Passed",
+        badgeText: "5 Rules Passed",
+        failedBadgeText: "4  Rules Passed",
         rules: [
             {
                 id: "A1",
@@ -24,6 +24,20 @@ export const complianceSections = [
                 title: "Group services",
                 description: "If group size > 1, price limit = price limit ÷ group size; claim per participant for total time",
                 reasoning: "Group size calculation verified - individual session confirmed, standard pricing applied correctly",
+                showError: false,
+            },
+            {
+                id: "A4",
+                title: "Allowable service types under same code",
+                description: "Allowable service types under same code: nonF2F, cancellation (≥ 2 clear business days), NDIA requested report, provider travel (labour). ",
+                reasoning: "Service type checked – falls within allowable set (non-F2F/cancellation/report/travel labour).",
+                showError: false,
+            },
+            {
+                id: "A5",
+                title: "Travel non-labour",
+                description: "Provider travel non-labour costs must use separate support item 15_799_0128_1_3.",
+                reasoning: "Travel non-labour costs identified – billed separately under correct support item code.",
                 showError: false,
             },
         ],
@@ -107,6 +121,71 @@ export const complianceSections = [
                 showError: false,
             },
         ],
+    },
+    {
+        title: "E. Plan & Funding Rules",
+        subtitle: "NDIS Act compliance and support categorization",
+        badgeText: "4 Rules Passed",
+        failedBadgeText: "4 Rules Passed",
+        rules: [
+            {
+                id: "E1",
+                title: "Category availability (IDL)",
+                description: "Plan must have Improved Daily Living budget.",
+                reasoning: "Plan reviewed – Improved Daily Living funding available.",
+                showError: false,
+            },
+            {
+                id: "E2",
+                title: "Stated vs flexible supports",
+                description: "If supports are stated, purchase must match modality/provider/conditions; if general, allow therapy aligned to purpose (IDL).",
+                reasoning: "Claim checked – aligns with plan rules for stated or flexible supports.",
+                showError: false,
+            },
+            {
+                id: "E3",
+                title: "Funds & period checks (NDIS Acts45)",
+                description: "Claim must not breach NDIS Act s45: total funds, category funds, or periodised caps.",
+                reasoning: "Payment validated – within total, category, and periodised funding limits.",
+                showError: false,
+            },
+            {
+                id: "E4",
+                title: "Acquittal (NDIS Act s46)",
+                description: "Under NDIS Act s46, spend must be an NDIS support and in accordance with plan. Speech Therapy not excluded by plan statements.",
+                reasoning: "Spend reviewed – consistent with plan and NDIS support definition, speech therapy permitted.",
+                showError: false,
+            },
+        ],
+    },
+    {
+        title: "F. Claim Construction Rules",
+        subtitle: "NDIS Act compliance and support categorization",
+        badgeText: "3 Rules Passed",
+        failedBadgeText: "3 Rules Passed",
+        rules: [
+            {
+                id: "F1",
+                title: "Coding",
+                description: "Use correct support item code (per A1/A2) with service type flag; travel non-labour uses 15_799_0128_1_3.",
+                reasoning: "Support item code verified – correct code and service type applied.",
+                showError: false,
+            },
+            {
+                id: "F2",
+                title: "Time & units",
+                description: "Each participant’s claim reflects total time delivered, subject to price limit and group division.",
+                reasoning: "Time claimed reconciled – matches service delivery and price rules.",
+                showError: false,
+            },
+            {
+                id: "F3",
+                title: "Evidence attachments",
+                description: "Attach evidence: CPSP/assistant supervision proof, MMM proof (if remote pricing), participant qualification acknowledgement, plan extract showing IDL and stipulations. ",
+                reasoning: "All required evidence attached – CPSP proof, MMM evidence, participant acknowledgement, and plan extract confirmed.",
+                showError: false,
+            }
+        ],
     }
 ];
 
@@ -116,12 +195,12 @@ export const complianceSections = [
 export const compliaceDetails = {
     compliant: {
         status: "COMPLIANT",
-        rulesChecked: 11,
-        passed: 11,
+        rulesChecked: 22,
+        passed: 22,
     },
     nonCompliant: {
         status: "NON-COMPLIANT",
-        rulesChecked: 11,
-        passed: 9,
+        rulesChecked: 22,
+        passed: 20 ,
     }
 }
